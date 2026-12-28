@@ -1,0 +1,9 @@
+# Third-party dependencies and attribution
+Independent project, not affiliated with BIGTREETECH. K-Touch and Panda Touch identify respective hardware. Official recovery and stock releases belong to original owners: https://github.com/bigtreetech/docs/blob/master/docs/Klipper%20Touch.md . No stock binary or graphic included.
+- PlatformIO Espressif32 6.12.0 https://registry.platformio.org/platforms/platformio/espressif32 ; Arduino-ESP32 LGPL-2.1-or-later core and component-specific licenses https://github.com/espressif/arduino-esp32/blob/master/LICENSE.md .
+- ArduinoJson 6.21.5, Benoit Blanchon, MIT: https://github.com/bblanchon/ArduinoJson/tree/v6.21.5 . Not vendored; firmware source is not part of this public Manager workspace.
+- The separately maintained firmware uses a public ISRG Root X1 TLS trust certificate (not private key) https://letsencrypt.org/certificates/ .
+- Civil aircraft type descriptions original curated factual references to FAA public data, not copied registration database.
+- Public sources: NOAA/NWS https://www.weather.gov/documentation/services-web-api ; USGS https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php ; CelesTrak https://celestrak.org/ ; USNO https://aa.usno.navy.mil/data/ ; GitHub https://docs.github.com/en/rest ; public city RSS feeds; Where The ISS At https://wheretheiss.at/ ; Home Assistant REST https://developers.home-assistant.io/docs/api/rest/ ; Moonraker https://moonraker.readthedocs.io/ . Runtime services have own terms; no datasets/accounts/snapshots included.
+- WinForms/.NET Framework and Python system dependencies, not redistributed.
+Review licenses before distributing compiled binaries.

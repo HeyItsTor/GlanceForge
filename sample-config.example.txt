@@ -1,0 +1,4 @@
+Example only; no actual tokens/addresses in repository.
+device-ip.txt: prompt for exact private IPv4 from physical screen
+python-path.txt: optional local Python executable path
+regional-feeds.txt: disabled
