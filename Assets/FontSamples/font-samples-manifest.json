@@ -1,0 +1,67 @@
+{
+  "provenance": "Actual V019 native synthetic Canvas output, pure lossless pixel crop; original authored font styles, no external font assets, user game/device project assets. Synthetic labels only: GLANCEFORGE 012345 / WEATHER 72F NETWORK 100%. No actual device IP, pairing code, credentials or personal contents.",
+  "source_manifest_sha256": "DBD72316DC62133249C7C3182EDB80FB0ED8A5DA65C1F9140E4B7F5994FE5339",
+  "native_receipt_sha256": "440C6985F35FE8A8A9027C071E9B28B420F053243987BC10486985235BC066F7",
+  "rows": [
+    {
+      "id": 0,
+      "name": "classic",
+      "file": "font-0-classic.png",
+      "bytes": 778,
+      "sha256": "796113E8309B32D999B430518A42DC70981274A81BAC83B896683ED4607F0EB6",
+      "native_source": "style0-preview.ppm",
+      "native_source_sha256": "26A13AB4DD575E6265496E1CC6A69B6A478364B5E7F7811BF0E0FDE15E8E78D5",
+      "crop_xywh": [
+        163,
+        277,
+        474,
+        53
+      ]
+    },
+    {
+      "id": 1,
+      "name": "soft-pixel",
+      "file": "font-1-soft-pixel.png",
+      "bytes": 1265,
+      "sha256": "6B79F02D26A277FE08C4D9525BEAA56C12708530C7A9B3F1CDA469A692FA223F",
+      "native_source": "style1-preview.ppm",
+      "native_source_sha256": "4F3B2FA545D3ADC0CE8A1F9BBBF15AC7F6651B8B210B17DC99F521AF1C7C844F",
+      "crop_xywh": [
+        163,
+        277,
+        474,
+        53
+      ]
+    },
+    {
+      "id": 2,
+      "name": "compact",
+      "file": "font-2-compact.png",
+      "bytes": 807,
+      "sha256": "061CCF390EAB5A11C4EC8EDE0651CE510B6F09CC641B28CB6DC67E7533DA4260",
+      "native_source": "style2-preview.ppm",
+      "native_source_sha256": "72EFDC77C58B71C305FB46C47325E1624907DF06471C7D43BC508FCA2F67D1D6",
+      "crop_xywh": [
+        163,
+        277,
+        474,
+        53
+      ]
+    },
+    {
+      "id": 3,
+      "name": "serif",
+      "file": "font-3-serif.png",
+      "bytes": 829,
+      "sha256": "3B369AE890A35026115F7BE2139FEC3DE0EC8C7FDA5D294C8DEB2FD0E5FBF00B",
+      "native_source": "style3-preview.ppm",
+      "native_source_sha256": "3AF72E5E0BB50C41D8BA2994405198EE34BFC4448711FC28B4B569E5710CA4FD",
+      "crop_xywh": [
+        163,
+        277,
+        474,
+        53
+      ]
+    }
+  ]
+}

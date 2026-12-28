@@ -1,0 +1,44 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+namespace KTouchLocal {
+ sealed class FontPreferences {
+  public const string Route="/manager/font-preferences";
+  public static readonly string[] Names={"Classic","Soft Pixel","Compact","Serif"};
+  public long Revision=1;public int FontId=0;
+  public bool Valid(){return Revision>=1&&Revision<=uint.MaxValue&&FontId>=0&&FontId<Names.Length;}
+  static long Integer(Dictionary<string,object> d,string k){object x;if(d==null||!d.TryGetValue(k,out x))return -1;if(x is int)return (int)x;if(x is long)return (long)x;return -1;}
+  static bool Flag(Dictionary<string,object> d,string k,bool expected){object x;return d!=null&&d.TryGetValue(k,out x)&&x is bool&&(bool)x==expected;}
+  internal static bool Supported(Dictionary<string,object> h){return h!=null&&Config.Text(h,"release")=="ANTARIUM_KT_019"&&Integer(h,"font_api")==1&&Integer(h,"font_styles")==4&&Integer(h,"font_id")>=0&&Integer(h,"font_id")<4&&Flag(h,"trial",false)&&Integer(h,"manager_api")==1;}
+  internal static bool Ready(Dictionary<string,object> h){return Supported(h)&&Flag(h,"manager_paired",true)&&Flag(h,"wifi",true)&&Flag(h,"ota_armed",false)&&Flag(h,"ota_writing",false)&&Flag(h,"stock_armed",false);}
+  public string Json(){if(!Valid())throw new InvalidOperationException("Invalid font preferences.");return Config.J.Serialize(new Dictionary<string,object>{{"version",1},{"revision",Revision},{"font_id",FontId}});}
+  public static FontPreferences Parse(string json){if(string.IsNullOrWhiteSpace(json)||json.Length>256)throw new InvalidOperationException("Invalid font response.");if(!System.Text.RegularExpressions.Regex.IsMatch(json,@"\A\s*\{\s*""(?:version|revision|font_id)""\s*:\s*[0-9]+\s*,\s*""(?:version|revision|font_id)""\s*:\s*[0-9]+\s*,\s*""(?:version|revision|font_id)""\s*:\s*[0-9]+\s*\}\s*\z"))throw new InvalidOperationException("Malformed font response.");var d=Config.Dict(Config.J.DeserializeObject(json));if(d==null||d.Count!=3||Integer(d,"version")!=1)throw new InvalidOperationException("Invalid font response.");long rev=Integer(d,"revision"),id=Integer(d,"font_id");if(rev<1||rev>uint.MaxValue||id<0||id>=Names.Length)throw new InvalidOperationException("Invalid font revision or style.");return new FontPreferences{Revision=rev,FontId=(int)id};}
+  static void Require(Func<Dictionary<string,object>> health){if(!Ready(health()))throw new InvalidOperationException("Requires accepted paired GlanceForge OS v019 with verified font capability and no active update. Read again when idle.");}
+  internal static FontPreferences Read(Func<Dictionary<string,object>> health,Func<string,string,string> request){Require(health);return Parse(request(Route,null));}
+  internal static FontPreferences Apply(FontPreferences draft,Func<Dictionary<string,object>> health,Func<string,string,string> request){if(draft==null||!draft.Valid())throw new InvalidOperationException("Invalid font draft.");Require(health);var ack=Parse(request(Route,draft.Json()));long next=draft.Revision==uint.MaxValue?1:draft.Revision+1;if(ack.Revision!=next||ack.FontId!=draft.FontId)throw new InvalidOperationException("Font acknowledgment did not match. Reload before retrying.");var readback=Read(health,request);if(readback.Revision!=ack.Revision||readback.FontId!=ack.FontId)throw new InvalidOperationException("Font readback differed. Reload before retrying.");return readback;}
+ }
+ sealed class FontPreferencesForm:Form {
+  public ManagerPalette Palette{get;private set;} readonly bool preview;readonly bool knownSupported;ComboBox styles;PaletteButton read,apply;TextBox status;PictureBox sample;Label description;FontPreferences state;readonly Image[] samples=new Image[4];bool busy;protected override bool ShowWithoutActivation{get{return preview;}}
+  static readonly string[] Descriptions={"Original pixel lettering and spacing.","Softer rounded pixel letterforms.","Narrower lettering for compact information displays.","Decorative serif lettering with stronger character accents."};
+  public FontPreferencesForm(ManagerPalette palette,bool supported,bool sampleOnly=false){Palette=palette;preview=sampleOnly;knownSupported=supported;Text="Screen font style";Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.Dpi;ClientSize=new Size(680,460);MinimumSize=new Size(430,350);AutoScroll=true;AutoScrollMinSize=new Size(680,460);StartPosition=FormStartPosition.CenterParent;
+   Controls.Add(new Label{Text="GLANCEFORGE OS / SCREEN FONT",Location=new Point(16,10),Size=new Size(648,36),Font=new Font("Segoe UI",19,FontStyle.Bold)});
+   Controls.Add(new Label{Text="Choose the physical screen lettering. Independent of the Windows Manager theme. Requires reviewed v019; no firmware update or pairing change.",Location=new Point(16,55),Size=new Size(648,58)});
+   styles=new ComboBox{Location=new Point(16,120),Width=270,DropDownStyle=ComboBoxStyle.DropDownList};styles.Items.AddRange(FontPreferences.Names);Controls.Add(styles);
+   description=new Label{Location=new Point(16,163),Size=new Size(648,34)};Controls.Add(description);
+   for(int i=0;i<4;i++){using(var stream=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("gf.font."+i+".png")){if(stream==null)throw new InvalidOperationException("Missing verified native font sample.");using(var bitmap=Image.FromStream(stream))samples[i]=new Bitmap(bitmap);}}sample=new PictureBox{Location=new Point(16,205),Size=new Size(648,76),SizeMode=PictureBoxSizeMode.Zoom,BorderStyle=BorderStyle.FixedSingle,AccessibleName="Actual firmware-rendered synthetic font sample"};Controls.Add(sample);
+   Controls.Add(new Label{Text="Native V019 font glyph sample; synthetic weather/network values.",Location=new Point(16,285),Size=new Size(648,25)});
+   read=B("Read screen font",16,319,230);apply=B("Confirm & Apply",257,319,230);status=new TextBox{Location=new Point(16,369),Size=new Size(648,76),Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};Controls.Add(status);
+   styles.SelectedIndexChanged+=(s,e)=>{UpdateSample();Buttons();};styles.SelectedIndex=0;
+   read.Click+=(s,e)=>{if(preview)return;Run(ManagerDevice.GetFont,x=>{state=x;styles.SelectedIndex=x.FontId;status.Text="Current verified setting: "+FontPreferences.Names[x.FontId]+". Choose a draft and confirm to apply.";});};
+   apply.Click+=(s,e)=>{if(preview||state==null||styles.SelectedIndex==state.FontId)return;var draft=new FontPreferences{Revision=state.Revision,FontId=styles.SelectedIndex};if(ManagerConfirm.Show(this,"Apply "+FontPreferences.Names[draft.FontId]+" to the paired physical screen? The manager will verify the returned revision and read the setting again.","Confirm screen font",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;Run(()=>ManagerDevice.SaveFont(draft),x=>{state=x;styles.SelectedIndex=x.FontId;status.Text="Font saved and independently read back: "+FontPreferences.Names[x.FontId]+". Revision "+x.Revision+".";});};
+   FormClosing+=(s,e)=>{if(busy)e.Cancel=true;};status.Text=preview?"OFFLINE PREVIEW - no device or credential queried.":supported?"Read the current paired screen font before editing.":"Unsupported or unverified current firmware. Read screen font to check fresh capability; no write occurs on old firmware.";if(preview&&supported)state=new FontPreferences();UpdateSample();Buttons();Palette.Apply(this);
+  }
+  PaletteButton B(string t,int x,int y,int w){var b=new PaletteButton{Text=t,Location=new Point(x,y),Size=new Size(w,38)};Controls.Add(b);return b;}
+  void UpdateSample(){int i=styles.SelectedIndex;if(i<0)return;description.Text=Descriptions[i];sample.Image=samples[i];}
+  protected override void Dispose(bool disposing){base.Dispose(disposing);if(disposing)foreach(var image in samples)if(image!=null)image.Dispose();}
+  void Buttons(){read.Enabled=!busy&&!preview;styles.Enabled=!busy&&(state!=null||(preview&&knownSupported));apply.Enabled=!busy&&!preview&&state!=null&&styles.SelectedIndex>=0&&styles.SelectedIndex!=state.FontId;}
+  void Run(Func<FontPreferences> work,Action<FontPreferences> success){if(busy)return;busy=true;Buttons();status.Text="Working...";Task.Factory.StartNew(()=>{try{return Tuple.Create(work(),(string)null);}catch(Exception ex){return Tuple.Create((FontPreferences)null,ex.Message);}}).ContinueWith(t=>{if(IsDisposed)return;try{BeginInvoke(new Action(()=>{busy=false;if(t.Result.Item2!=null){state=null;status.Text=t.Result.Item2+" Read again before retrying.";}else success(t.Result.Item1);Buttons();}));}catch(InvalidOperationException){}});}
+ }
+}

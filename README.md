@@ -115,7 +115,7 @@ These are separate displays fed by an explicitly authorized local publisher. Gla
 
 ![Separate physical pairing windows and Manager input](Docs/Images/pairing.png)
 
-1. First pair the Manager for dashboard configuration. Open the matching **Pair Manager** window on the physical GlanceForge OS screen, type its displayed five-character pair code on reviewed v017/v018 (legacy firmware uses the 12-character access key) in **Network**, then click **Pair manager**. The temporary code is scoped to this physical operation, not OTA or the permanent AP key.
+1. First pair the Manager for dashboard configuration. Open the matching **Pair Manager** window on the physical GlanceForge OS screen, type its displayed five-character pair code on reviewed v017/v018/v019 (legacy firmware uses the 12-character access key) in **Network**, then click **Pair manager**. The temporary code is scoped to this physical operation, not OTA or the permanent AP key.
 2. For a local publisher, open the separate **Pair Local Bridge** window on screen. Enter that window's own code/key and explicitly click **Pair local bridge** on the PC that will supply data. Do not overwrite an existing working usage bridge merely to gain Manager access. Keep scoped credentials protected on their owning local account; do not post them in issues, logs or profile backups. The Manager does not expose the stored token.
 3. **App Setup**: enable **ChatGPT Usage** and/or **Working Now**, then Confirm & Apply. A paired bridge and enabled app are prerequisites, not proof that current data exists. Usage freshness is reported by the device; Working Now publisher freshness is not inferred from the health capability alone.
 
@@ -145,6 +145,10 @@ Copy this prompt into your own compatible assistant after pairing your local bri
 
 This is a setup request, not a login or an automatic connection. Pairing and the local publisher must be authorized on your own computer. If you already have a working bridge, retain it and avoid replacing its scoped credential. First verify a single fresh snapshot; enable any periodic refresh only after you have reviewed the local publisher and approved its schedule.
 
+
+### Screen font style
+
+With reviewed GlanceForge OS v019, open **Overview > Display 5-100% > Screen font style** (or **Tools > Display & location**). Read the paired device first, then choose Classic, Soft Pixel, Compact or Serif. Confirm & Apply sends the current font revision and reads the saved choice back; an outdated draft needs a reload. This changes the physical screen lettering, not the Windows theme. Older firmware remains unchanged. A firmware update is never performed by this control.
 
 ## Firmware and safety
 

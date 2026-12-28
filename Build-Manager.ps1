@@ -14,6 +14,9 @@ $exe=Join-Path $OutputDir 'KTouchManager.exe'
 $icon=Join-Path $root 'Assets/KTouchManager.ico'
 if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original GlanceForge Manager icon missing.'}
 $arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32icon:'+$icon),('/win32manifest:'+(Join-Path $root 'Companion\app.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$files
+$fontNames=@('font-0-classic.png','font-1-soft-pixel.png','font-2-compact.png','font-3-serif.png')
+$fontHashes=@('796113E8309B32D999B430518A42DC70981274A81BAC83B896683ED4607F0EB6','6B79F02D26A277FE08C4D9525BEAA56C12708530C7A9B3F1CDA469A692FA223F','061CCF390EAB5A11C4EC8EDE0651CE510B6F09CC641B28CB6DC67E7533DA4260','3B369AE890A35026115F7BE2139FEC3DE0EC8C7FDA5D294C8DEB2FD0E5FBF00B')
+for($i=0;$i -lt 4;$i++){$img=Join-Path (Join-Path $root 'Assets/FontSamples') $fontNames[$i];if(!(Test-Path -LiteralPath $img -PathType Leaf)-or(Get-FileHash -LiteralPath $img).Hash -ne $fontHashes[$i]){throw 'Verified native font sample missing or changed.'};$arguments+=('/resource:'+$img+',gf.font.'+$i+'.png')}
 & $csc @arguments
 if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Build failed.'}
 New-Item -ItemType Directory -Path (Join-Path $OutputDir 'Host')|Out-Null
