@@ -106,7 +106,7 @@ namespace KTouchLocal {
    shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,PathName);
    if(File.Exists(PathName)&&!Matches(link))throw new InvalidOperationException("An unrelated startup shortcut already exists; nothing changed.");
    if(!on){if(File.Exists(PathName))File.Delete(PathName);return "Start at Windows sign-in disabled.";}
-   var set=System.Reflection.BindingFlags.SetProperty;Call(link,"TargetPath",set,Config.Exe);Call(link,"Arguments",set,ProfileRuntime.BridgeArguments);Call(link,"WorkingDirectory",set,Config.Work);Call(link,"Description",set,"K-Touch local dashboard updater");Call(link,"IconLocation",set,Config.Exe+",0");Call(link,"Save",System.Reflection.BindingFlags.InvokeMethod);return "Start at Windows sign-in enabled.";
+   var set=System.Reflection.BindingFlags.SetProperty;Call(link,"TargetPath",set,Config.Exe);Call(link,"Arguments",set,ProfileRuntime.BridgeArguments);Call(link,"WorkingDirectory",set,Config.Work);Call(link,"Description",set,"GlanceForge local dashboard updater");Call(link,"IconLocation",set,Config.Exe+",0");Call(link,"Save",System.Reflection.BindingFlags.InvokeMethod);return "Start at Windows sign-in enabled.";
   }finally{Release(link);Release(shell);}}
  }
  static class LocalData {
@@ -148,13 +148,14 @@ namespace KTouchLocal {
   static long boot=-1;static int lastCity=-1;static readonly Dictionary<int,long> attempts=new Dictionary<int,long>(),seen=new Dictionary<int,long>();
   static string LogPath{get{return Path.Combine(Config.Work,"bridge-status.log");}}
   static void Log(string s){try{Directory.CreateDirectory(Config.Work);if(File.Exists(LogPath)&&new FileInfo(LogPath).Length>131072)File.WriteAllText(LogPath,"");File.AppendAllText(LogPath,DateTime.Now.ToString("HH:mm:ss")+" "+s+Environment.NewLine);}catch{}}
+  internal static int ReviewedPollMax(Dictionary<string,object> poll,Func<Dictionary<string,object>> health){int api=(int)Config.Num(poll,"catalog_api");if(api==3)return 23;object raw,trial;if(poll==null||!poll.TryGetValue("catalog_api",out raw)||!((raw is int&&(int)raw==4)||(raw is long&&(long)raw==4))||!poll.TryGetValue("trial",out trial)||!(trial is bool)||(bool)trial)return 19;try{var h=health();if(!ManagerDevice.Schema4Available(h))return 19;object x,y;if(poll.TryGetValue("widgets_api",out x)&&h.TryGetValue("widgets_api",out y)&&((x is int&&(int)x==1)||(x is long&&(long)x==1))&&((y is int&&(int)y==1)||(y is long&&(long)y==1)))return 26;return 23;}catch{return 19;}}
   public static string Cycle(bool ignoreOther=false){
    if(!ignoreOther&&Processes.Find().Count>0)return "Another local bridge is already running.";
    var poll=Device.Poll();if(Config.Bool(poll,"trial"))return "Firmware trial must be kept before updates.";
    long b=Config.Num(poll,"boot");if(b!=boot){boot=b;attempts.Clear();seen.Clear();}
    int selectedCity=Config.Num(poll,"device_prefs_api")==1?(int)Config.Num(poll,"city",-1):-1;if(selectedCity!=lastCity){lastCity=selectedCity;foreach(int id in new[]{13,14,18,23,24,25,26}){attempts.Remove(id);seen.Remove(id);}}var pages=new SortedSet<int>();int a=(int)Config.Num(poll,"active"),mask=(int)Config.Num(poll,"requests",0);
-   int api=(int)Config.Num(poll,"catalog_api");int max=api==4?26:api==3?23:19;if((a>=10&&a<=19)||(a>=21&&a<=max))pages.Add(a);for(int p=10;p<=max;p++)if(p!=20&&(mask&(1<<(p-10)))!=0)pages.Add(p);
-   foreach(int id in MonitorNotificationStore.Background(poll,MonitorNotificationStore.LoadMask(),attempts,Config.Now()))pages.Add(id);if(pages.Count==0)return "No local data page requested.";
+   int max=ReviewedPollMax(poll,Device.Health);if((a>=10&&a<=19)||(a>=21&&a<=max))pages.Add(a);for(int p=10;p<=max;p++)if(p!=20&&(mask&(1<<(p-10)))!=0)pages.Add(p);
+   foreach(int id in MonitorNotificationStore.Background(poll,MonitorNotificationStore.LoadMask(),attempts,Config.Now(),max))pages.Add(id);if(pages.Count==0)return "No local data page requested.";
    var messages=new List<string>();
    foreach(int p in pages){long now=Config.Now(),last;bool request=(mask&(1<<(p-10)))!=0;if(attempts.TryGetValue(p,out last)&&now-last<15)continue;attempts[p]=now;
     try{var data=LocalData.Get(p,poll.ContainsKey("github_repo")?Config.Text(poll,"github_repo"):null,selectedCity);long observed=Config.Num(data,"observed");if(!request&&seen.TryGetValue(p,out last)&&last==observed)continue;

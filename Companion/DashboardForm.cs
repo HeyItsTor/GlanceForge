@@ -14,8 +14,8 @@ namespace KTouchLocal {
   Label device,bridge,usage,last,activity,sourceInfo; Button start,stop,refresh,push,saveRepo;TextBox repo;NumericUpDown p5,p7;DateTimePicker r5,r7;CheckBox u5,u7,startup;ComboBox plan;bool changingStartup=false;
   System.Windows.Forms.Timer timer;bool busy=false;bool isPreview=false;protected override bool ShowWithoutActivation{get{return isPreview;}}string note="Ready. This app communicates with your K-Touch over the local network only.";
   public DashboardForm(bool preview=false){
-   isPreview=preview;Text="K-Touch Local Dashboard";Icon=System.Drawing.Icon.ExtractAssociatedIcon(Config.Exe);ClientSize=new Size(940,666);MinimumSize=new Size(956,705);MaximumSize=new Size(956,705);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=TextColor;Font=new Font("Segoe UI",10);
-   Label title=L("K-TOUCH  /  LOCAL DASHBOARD",18,14,650,38,22,TextColor,true);var manage=B(this,"Manage K-Touch",735,14,185,38,Accent);manage.Click+=(a,b)=>{using(var m=new ManagerForm())m.ShowDialog(this);};
+   isPreview=preview;Text="GlanceForge Local Dashboard";Icon=System.Drawing.Icon.ExtractAssociatedIcon(Config.Exe);ClientSize=new Size(940,666);MinimumSize=new Size(956,705);MaximumSize=new Size(956,705);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=TextColor;Font=new Font("Segoe UI",10);
+   Label title=L("GLANCEFORGE  /  LOCAL DASHBOARD",18,14,650,38,22,TextColor,true);var manage=B(this,"Manage K-Touch",735,14,185,38,Accent);manage.Click+=(a,b)=>{if(isPreview)return;using(var m=new ManagerForm())m.ShowDialog(this);};
    L("Independent local telemetry • public data sources • no ChatGPT sign-in or account access",20,55,900,26,10,Mut);
    var d=Card(20,90,440,170);var w=Card(480,90,440,170);
    LabelOn(d,"DEVICE CONNECTION",16,12,410,23,12,Accent,true);
@@ -23,8 +23,8 @@ namespace KTouchLocal {
    usage=LabelOn(d,"Usage data status: checking…",16,118,410,35,10,Mut);
    LabelOn(w,"LOCAL BRIDGE",16,12,410,23,12,Accent,true);
    bridge=LabelOn(w,"Checking local processes…",16,42,410,52,11,TextColor);
-   startup=new CheckBox{Text="Start bridge at Windows sign-in",Location=new Point(16,84),Size=new Size(410,23),ForeColor=Mut,BackColor=Color.Transparent,Font=new Font("Segoe UI",9)};w.Controls.Add(startup);try{startup.Checked=StartupShortcut.Enabled();}catch{startup.Enabled=false;}
-   startup.CheckedChanged+=(s,e)=>{if(changingStartup)return;bool enabled=startup.Checked;
+   startup=new CheckBox{Text="Start bridge at Windows sign-in",Location=new Point(16,84),Size=new Size(410,23),ForeColor=Mut,BackColor=Color.Transparent,Font=new Font("Segoe UI",9)};w.Controls.Add(startup);if(!preview)try{startup.Checked=StartupShortcut.Enabled();}catch{startup.Enabled=false;}else startup.Enabled=false;
+   startup.CheckedChanged+=(s,e)=>{if(changingStartup||isPreview)return;bool enabled=startup.Checked;
     if(MessageBox.Show(this,enabled?"Start the local K-Touch bridge automatically when you sign in to Windows?":"Disable the local K-Touch bridge's sign-in startup shortcut?","Startup preference",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes){changingStartup=true;startup.Checked=!enabled;changingStartup=false;return;}
     try{SetNote(StartupShortcut.Set(enabled));}catch(Exception ex){changingStartup=true;startup.Checked=!enabled;changingStartup=false;SetNote(ex.Message);}
    };
@@ -48,10 +48,10 @@ namespace KTouchLocal {
    LabelOn(manual,"Manual entry is not independently verified. A separately enabled Dot usage feed may update it later.",16,244,866,20,9,Mut);
    var gh=Card(20,558,900,50);
    LabelOn(gh,"Optional public GitHub repo",12,13,218,27,10,Mut);
-   repo=new TextBox{Location=new Point(231,12),Size=new Size(400,28),BackColor=Color.FromArgb(41,60,69),ForeColor=TextColor,BorderStyle=BorderStyle.FixedSingle};gh.Controls.Add(repo);try{repo.Text=File.ReadAllText(Path.Combine(Config.Base,"public-repo.txt")).Trim();}catch{}
+   repo=new TextBox{Location=new Point(231,12),Size=new Size(400,28),BackColor=Color.FromArgb(41,60,69),ForeColor=TextColor,BorderStyle=BorderStyle.FixedSingle};gh.Controls.Add(repo);if(!preview)try{repo.Text=File.ReadAllText(Path.Combine(Config.Base,"public-repo.txt")).Trim();}catch{}
    saveRepo=B(gh,"Save",646,7,113,36,Color.FromArgb(59,83,93));LabelOn(gh,"Owner / repo",768,14,122,24,9,Mut);
    activity=L(note,20,615,900,26,9,TextColor);
-   sourceInfo=L("PC source: "+Environment.MachineName+"  •  device: private trusted LAN  •  no automatic startup changes",20,638,900,16,8,Mut);
+   sourceInfo=L("PC source: "+(preview?"Synthetic host":Environment.MachineName)+"  •  device: private trusted LAN  •  no automatic startup changes",20,638,900,16,8,Mut);
    start.Click+=(s,e)=>RunAction(()=>Processes.Start());stop.Click+=(s,e)=>{if(MessageBox.Show(this,"Stop only the K-Touch local telemetry bridge? The screen and firmware will remain on.","Stop local bridge",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)RunAction(()=>Processes.Stop());};
    refresh.Click+=(s,e)=>RunAction(()=>{
     var a=Processes.Find();if(a.Count>1)return "Multiple bridge processes detected; no extra update started.";
@@ -62,7 +62,7 @@ namespace KTouchLocal {
    saveRepo.Click+=(s,e)=>{string v=repo.Text.Trim();if(v.Length>0&&!System.Text.RegularExpressions.Regex.IsMatch(v,@"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z")){SetNote("Enter a public GitHub owner/repository name.");return;}RunAction(()=>{File.WriteAllText(Path.Combine(Config.Base,"public-repo.txt"),v);return "Public repo saved. Existing legacy bridge may require Stop / Start to load it.";});};
    timer=new System.Windows.Forms.Timer{Interval=10000};timer.Tick+=(s,e)=>RefreshStatus();
    FormClosed+=(s,e)=>timer.Stop();if(!preview)Shown+=(s,e)=>{RefreshStatus();timer.Start();};
-   if(preview){var status=BuildStatus();ApplyStatus(status);}
+   if(preview){var sample=new Status{Dev=new Dictionary<string,object>{{"release","ANTARIUM_KT_018"},{"trial",false},{"wifi",true},{"usage_paired",true},{"usage_snapshot",false},{"screen","HOME"}},Procs=new List<WorkerRef>(),Last=Tuple.Create(Manual.Create(-1,0,-1,0,"Unknown",Config.Now()),"Synthetic preview")};ApplyStatus(sample);SetNote("OFFLINE PREVIEW - no device, token, source or process queried.");start.Enabled=stop.Enabled=refresh.Enabled=push.Enabled=saveRepo.Enabled=false;}
   }
   Panel Card(int x,int y,int w,int h){var p=new Panel{Location=new Point(x,y),Size=new Size(w,h),BackColor=PanelColor};Controls.Add(p);return p;}
   Label L(string s,int x,int y,int w,int h,float size,Color c,bool bold=false){return LabelOn(this,s,x,y,w,h,size,c,bold);}
@@ -87,11 +87,11 @@ namespace KTouchLocal {
    if(!busy){start.Enabled=s.Procs!=null&&s.Procs.Count==0;stop.Enabled=s.Procs!=null&&s.Procs.Count==1;push.Enabled=s.Dev!=null&&Config.Bool(s.Dev,"usage_paired")&&!Config.Bool(s.Dev,"trial");refresh.Enabled=true;saveRepo.Enabled=true;}
   }
   void RefreshStatus(){if(busy||IsDisposed)return;SetBusy(true);Task.Factory.StartNew<Status>(()=>BuildStatus()).ContinueWith(t=>{if(IsDisposed)return;try{BeginInvoke(new Action(()=>{SetBusy(false);if(t.Status==TaskStatus.RanToCompletion)ApplyStatus(t.Result);}));}catch{}});}
-  void RunAction(Func<string> f){if(busy)return;SetBusy(true);SetNote("Working…");Task.Factory.StartNew(()=>{string msg;try{msg=f();}catch(Exception e){msg=e.Message;}return Tuple.Create(msg,BuildStatus());}).ContinueWith(t=>{if(IsDisposed)return;try{BeginInvoke(new Action(()=>{SetBusy(false);if(t.Status==TaskStatus.RanToCompletion){SetNote(t.Result.Item1);ApplyStatus(t.Result.Item2);}else SetNote("Operation failed; no account credentials accessed.");}));}catch{}});}
+  void RunAction(Func<string> f){if(busy||isPreview)return;SetBusy(true);SetNote("Working…");Task.Factory.StartNew(()=>{string msg;try{msg=f();}catch(Exception e){msg=e.Message;}return Tuple.Create(msg,BuildStatus());}).ContinueWith(t=>{if(IsDisposed)return;try{BeginInvoke(new Action(()=>{SetBusy(false);if(t.Status==TaskStatus.RanToCompletion){SetNote(t.Result.Item1);ApplyStatus(t.Result.Item2);}else SetNote("Operation failed; no account credentials accessed.");}));}catch{}});}
   public static void CapturePreview(string path){using(var f=new DashboardForm(true)){f.ShowInTaskbar=false;f.StartPosition=FormStartPosition.Manual;f.Location=new Point(SystemInformation.VirtualScreen.Left-f.Width-120,SystemInformation.VirtualScreen.Top-f.Height-120);f.Show();Application.DoEvents();f.PerformLayout();using(var b=new Bitmap(f.Width,f.Height)){f.DrawToBitmap(b,new Rectangle(Point.Empty,f.Size));b.Save(path,System.Drawing.Imaging.ImageFormat.Png);}f.Hide();}}
  }
  static class Program {
-  [STAThread] static void Main(string[] args){string id;try{args=ProfileRuntime.ParseArguments(args,out id);if(args.Length>0&&args[0]=="--profiles"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);using(var picker=new ProfilePicker()){if(picker.ShowDialog()!=DialogResult.OK)return;id=picker.SelectedId;}args=new[]{"--manager"};}ProfileRuntime.Select(id??"default");bool manager=args.Length>0&&args[0]=="--manager";if(manager&&ProfileStore.Option(ProfileStore.Root,ProfileRuntime.Id,"device-ip.txt")==""){Application.EnableVisualStyles();using(var wizard=new ProfileSetupForm(ProfileStore.Require(ProfileStore.Root,ProfileRuntime.Id)))wizard.ShowDialog();}}catch(Exception ex){MessageBox.Show(ex.Message,"K-Touch Manager profile");return;}Directory.CreateDirectory(Config.Work);
+  [STAThread] static void Main(string[] args){string id;try{args=ProfileRuntime.ParseArguments(args,out id);if(args.Length>0&&args[0]=="--profiles"){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);using(var picker=new ProfilePicker()){if(picker.ShowDialog()!=DialogResult.OK)return;id=picker.SelectedId;}args=new[]{"--manager"};}ProfileRuntime.Select(id??"default");bool manager=args.Length>0&&args[0]=="--manager";if(manager&&ProfileStore.Option(ProfileStore.Root,ProfileRuntime.Id,"device-ip.txt")==""){Application.EnableVisualStyles();using(var wizard=new ProfileSetupForm(ProfileStore.Require(ProfileStore.Root,ProfileRuntime.Id)))wizard.ShowDialog();}}catch(Exception ex){MessageBox.Show(ex.Message,"GlanceForge Manager profile");return;}Directory.CreateDirectory(Config.Work);
    if(args.Length>1&&args[0]=="--stock-preview"){Application.EnableVisualStyles();StockForm.Preview(args[1]);return;}if(args.Length>0&&args[0]=="--manager"){bool own;using(var mm=new Mutex(true,"Local\\KTouchManager_UI_v1"+ProfileRuntime.Suffix,out own)){if(!own)return;Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new ManagerForm());mm.ReleaseMutex();}return;}if(args.Length>1&&args[0]=="--manager-preview"){Application.EnableVisualStyles();ManagerForm.Preview(args[1]);return;}if(args.Length>0&&args[0]=="--bridge"){Worker.Run();return;}
    if(args.Length>1&&args[0]=="--screenshot"){Application.EnableVisualStyles();DashboardForm.CapturePreview(args[1]);return;}
    if(args.Length>1&&args[0]=="--self-test"){SelfTest(args[1]);return;}

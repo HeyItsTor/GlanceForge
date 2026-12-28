@@ -23,7 +23,7 @@ $refs=@('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Form
 $src=@(Get-ChildItem -LiteralPath (Join-Path $root 'Installer') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $src+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Shared') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $icon=Join-Path $root 'Assets/KTouchManager.ico'
-if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original K-Touch Manager icon missing.'}
+if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original GlanceForge Manager icon missing.'}
 $arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32icon:'+$icon),('/win32manifest:'+(Join-Path $root 'Installer/setup.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$resources+$src
 & $csc @arguments
 if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Setup build failed.'}

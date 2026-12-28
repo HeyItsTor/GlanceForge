@@ -1,0 +1,2 @@
+using System;using System.Globalization;
+namespace KTouchLocal {static class DisplaySize {public static string Mb(long bytes){return bytes<0?"Unknown":(bytes/1000000m).ToString("0.00",CultureInfo.InvariantCulture)+" MB";}public static string Detail(long bytes){return bytes<0?"Unknown":Mb(bytes)+" ("+bytes.ToString("N0",CultureInfo.InvariantCulture)+" bytes)";}}}

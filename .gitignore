@@ -55,3 +55,9 @@ widget-template-*.json
 manager-update-options-*.json
 manager-update-last-check.txt
 tray-enabled.txt
+FirmwareCatalog/
+!/Docs/Images/custom-ota.png
+!/Docs/Images/stock-to-custom.png
+!/Docs/Images/pairing.png
+!/Docs/Images/manual-usage.png
+!/Docs/Images/usage-and-working-now.png
