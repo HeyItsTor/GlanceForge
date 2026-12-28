@@ -4,7 +4,7 @@
 
 An unofficial local-only Windows companion for compatible independent Sim Lab firmware on the 5-inch BIGTREETECH K-Touch and Panda Touch. Manage the dashboard, reorder or enable apps, configure local feeds, inspect storage and firmware, and use guarded recovery tools. It is not a printer controller and does not connect directly to ChatGPT.
 
-This is the public-safe Manager v015 source variant. It is deliberately separate from private device configurations, vendor assets, compiled custom firmware and existing installations. No stock or custom firmware images, passwords, pairing tokens or personal logs are included.
+This is the public-safe Manager v016 source variant. It is deliberately separate from private device configurations, vendor assets, compiled custom firmware and existing installations. No stock or custom firmware images, passwords, pairing tokens or personal logs are included.
 
 ## Quick start
 
@@ -39,7 +39,7 @@ Configure from the installed folder (or repository root when building from sourc
 
 If your PowerShell policy blocks the script, inspect the source and follow your organization's policy; do not disable protections globally. Add -EnableRegionalFeeds only if you explicitly want public regional weather, radar, earthquakes, sky, city news and alert queries. Six city-level Central California choices are included by the supported firmware; no GPS is collected. Python 3 is optional for selected public feeds and is not installed by setup. The adapters use the standard library. Unavailable data is labeled.
 
-All config is kept under %LOCALAPPDATA%\KTouchManager, outside the app and repository. Existing pairing is scoped to the saved IP; the config helper refuses to send that credential to a different device. Do not manually edit pairing files. Use a separate fresh local profile and physical re-pairing before changing device identity.
+All config is kept under %LOCALAPPDATA%\KTouchManager, outside the app and repository. The default profile preserves previous settings; named device profiles have separate configuration, cache and Windows-protected pairing credentials. Use the Profiles button (or --profiles) to choose or create one. First-run setup can configure an exact device address, with no automatic pairing or firmware upload. Existing pairing is scoped to the saved IP; the config helper refuses to send that credential to a different device. Do not manually edit pairing files. Use a separate fresh local profile and physical re-pairing before changing device identity.
 
 ### 3. Connect and pair
 
@@ -80,6 +80,15 @@ Use existing bridge status/refresh controls; do not create duplicate workers. If
 - **Restore stock:** choose the exact model and language. The wizard resolves official GitHub release assets and verifies matching app BIN and graphics IMG in memory, using the reviewed model-specific sequence; it never caches firmware images on disk. Physical confirmation is required. Updating may reset stock settings, remove custom features and require manual Wi-Fi reconnection before the reviewed graphics step. Do not retry ambiguous uploads blindly.
 
 Read official recovery documentation for your model: [K-Touch](https://github.com/bigtreetech/docs/blob/master/docs/Klipper%20Touch.md) and [Panda Touch](https://github.com/bigtreetech/docs/blob/master/docs/Panda%20Touch.md). Physical flashing/support on every hardware revision and actual optional private sources are not verified by the public installer QA.
+
+## Manager v016 features
+
+- **Profiles:** separate local device identities and settings, with a first-run setup wizard. An already-paired profile cannot silently change its address. Use a new profile and pair it yourself at the physical screen.
+- **Custom widgets:** edit up to three declarative app slots, each with five bounded text/data rows. On compatible firmware advertising catalog API 4 and widget API 1, the configured local dashboard can render these widgets without another firmware build. Existing older firmware remains usable but cannot display these new slots. No arbitrary code, downloaded plugins or arbitrary data-source URLs are supported; Home Assistant and Klipper rows reference only existing explicitly configured sources. The matching optional renderer firmware is not included in this public repository or installer.
+- **Desktop release updates:** choose Stable or Beta, check explicitly, or opt into periodic checks in Release Updates. Both recurring checks and automatic installation are off initially. The Manager validates exact release metadata, asset size and SHA-256, and saves a reviewed setup only when requested. An unsigned release is manual-only; automatic execution requires an explicitly approved publisher certificate and valid Authenticode signature. No publisher certificate is currently pinned in this public source, so automatic installation is blocked. No screen firmware is updated by the desktop release checker.
+- **Tray:** opt in to minimize-to-tray monitoring; no new automatic startup setting is enabled by default. Use the tray menu to restore or exit.
+- **Diagnostics:** export redacted status only, without pairing tokens, passwords, local addresses, personal logs or file paths. Review any file before sharing it.
+- **Recovery:** the stock-to-custom wizard displays why upload is blocked, expires stale checks, and requires newly verified stock identity, the exact supported official static web template (only its narrowly validated dynamic Wi-Fi list may vary), the full model-specific graphics fingerprint, exact local reviewed custom image, and explicit confirmation. Truncated or mismatched responses are refused. A device with an unknown fingerprint remains blocked even if its hardware is similar. Do not substitute a guessed release or bypass the checks.
 
 ## Build from source
 

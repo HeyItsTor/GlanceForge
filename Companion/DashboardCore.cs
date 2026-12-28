@@ -18,14 +18,14 @@ using System.Drawing;
 using System.Windows.Forms;
 
 namespace KTouchLocal {
- static class Config {
-  public static readonly string Base=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"KTouchManager");
+ static class Config { static Config(){}
+  public static readonly string Base=ProfileRuntime.Base;
   public static readonly string Token=Path.Combine(Base,"paired-usage.dpapi");
   public static readonly string OldBridge=Path.Combine(Base,"DashboardBridge.ps1");
   public static readonly string Work=Base;
   public static readonly string Python=ReadLocalOption("python-path.txt");
   public static readonly string Exe=System.Reflection.Assembly.GetExecutingAssembly().Location;
-  public static readonly string StopEvent="Local\\KTouchLocalBridge_Stop_v1",RefreshEvent="Local\\KTouchLocalBridge_Refresh_v1",WorkerMutex="Local\\KTouchLocalBridge_Worker_v1";
+  public static readonly string StopEvent="Local\\KTouchLocalBridge_Stop_v1"+ProfileRuntime.Suffix,RefreshEvent="Local\\KTouchLocalBridge_Refresh_v1"+ProfileRuntime.Suffix,WorkerMutex="Local\\KTouchLocalBridge_Worker_v1"+ProfileRuntime.Suffix;
   public static string ReadLocalOption(string name){try{string p=Path.Combine(Base,name);if(File.Exists(p)&&new FileInfo(p).Length<=4096)return File.ReadAllText(p).Trim();}catch{}return "";}
   public static readonly string EndpointIp=ValidateEndpoint(ReadLocalOption("device-ip.txt"));
   public static string ValidateEndpoint(string text){try{return StockCustomTransport.LocalIp(text);}catch{return "";}}
@@ -78,12 +78,12 @@ namespace KTouchLocal {
  static class Processes {
   public static List<WorkerRef> Find(){
    var o=new List<WorkerRef>();using(var s=new ManagementObjectSearcher("SELECT ProcessId,Name,CommandLine FROM Win32_Process WHERE Name='pwsh.exe' OR Name='powershell.exe' OR Name='"+Path.GetFileName(Config.Exe).Replace("'","''")+"'"))using(var rows=s.Get()){
-    foreach(ManagementObject r in rows){try{int pid=Convert.ToInt32(r["ProcessId"]);if(pid==Process.GetCurrentProcess().Id)continue;string line=Convert.ToString(r["CommandLine"]);if(String.IsNullOrEmpty(line))continue;bool old=line.IndexOf(Config.OldBridge,StringComparison.OrdinalIgnoreCase)>=0&&Regex.IsMatch(line,@"(?:^|\s)-Loop(?:\s|$)",RegexOptions.IgnoreCase);bool native=line.IndexOf(Config.Exe,StringComparison.OrdinalIgnoreCase)>=0&&Regex.IsMatch(line,@"(?:^|\s)--bridge(?:\s|$)",RegexOptions.IgnoreCase);if(old||native)o.Add(new WorkerRef{Pid=pid,Old=old,Name=old?"Existing PowerShell bridge":"Local native bridge"});}finally{r.Dispose();}}
+    foreach(ManagementObject r in rows){try{int pid=Convert.ToInt32(r["ProcessId"]);if(pid==Process.GetCurrentProcess().Id)continue;string line=Convert.ToString(r["CommandLine"]);if(String.IsNullOrEmpty(line))continue;bool old=line.IndexOf(Config.OldBridge,StringComparison.OrdinalIgnoreCase)>=0&&Regex.IsMatch(line,@"(?:^|\s)-Loop(?:\s|$)",RegexOptions.IgnoreCase);bool native=ProfileRuntime.MatchesBridge(line,Config.Exe,ProfileRuntime.Id);if(old||native)o.Add(new WorkerRef{Pid=pid,Old=old,Name=old?"Existing PowerShell bridge":"Local native bridge"});}finally{r.Dispose();}}
    }return o;
   }
   public static string Start(){
    var a=Find();if(a.Count>0)return a.Count==1?"Bridge already running (PID "+a[0].Pid+").":"Duplicate bridge detected; no new process started.";
-   var p=Process.Start(new ProcessStartInfo(Config.Exe,"--bridge"){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,WorkingDirectory=Config.Work});
+   var p=Process.Start(new ProcessStartInfo(Config.Exe,ProfileRuntime.BridgeArguments){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,WorkingDirectory=Config.Work});
    if(p==null)throw new InvalidOperationException("Could not start local bridge.");int pid=p.Id;p.Dispose();return "Started local bridge (PID "+pid+").";
   }
   public static string Stop(){
@@ -97,16 +97,16 @@ namespace KTouchLocal {
   public static bool SignalRefresh(){var a=Find();if(a.Count!=1||a[0].Old)return false;try{using(var e=EventWaitHandle.OpenExisting(Config.RefreshEvent)){e.Set();return true;}}catch(WaitHandleCannotBeOpenedException){return false;}}
  }
  static class StartupShortcut {
-  static readonly string PathName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"K-Touch Local Bridge.lnk");
+  static readonly string PathName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"K-Touch Local Bridge"+ProfileRuntime.Suffix+".lnk");
   static object Call(object o,string method,System.Reflection.BindingFlags flags,params object[] args){return o.GetType().InvokeMember(method,flags,null,o,args);}
   static void Release(object o){if(o!=null&&System.Runtime.InteropServices.Marshal.IsComObject(o))System.Runtime.InteropServices.Marshal.FinalReleaseComObject(o);}
-  static bool Matches(object link){var get=System.Reflection.BindingFlags.GetProperty;return String.Equals(Convert.ToString(Call(link,"TargetPath",get)),Config.Exe,StringComparison.OrdinalIgnoreCase)&&Convert.ToString(Call(link,"Arguments",get))=="--bridge";}
+  static bool Matches(object link){var get=System.Reflection.BindingFlags.GetProperty;return String.Equals(Convert.ToString(Call(link,"TargetPath",get)),Config.Exe,StringComparison.OrdinalIgnoreCase)&&Convert.ToString(Call(link,"Arguments",get))==ProfileRuntime.BridgeArguments;}
   public static bool Enabled(){if(!File.Exists(PathName))return false;object shell=null,link=null;try{shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,PathName);return Matches(link);}finally{Release(link);Release(shell);}}
   public static string Set(bool on){object shell=null,link=null;try{
    shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,PathName);
    if(File.Exists(PathName)&&!Matches(link))throw new InvalidOperationException("An unrelated startup shortcut already exists; nothing changed.");
    if(!on){if(File.Exists(PathName))File.Delete(PathName);return "Start at Windows sign-in disabled.";}
-   var set=System.Reflection.BindingFlags.SetProperty;Call(link,"TargetPath",set,Config.Exe);Call(link,"Arguments",set,"--bridge");Call(link,"WorkingDirectory",set,Config.Work);Call(link,"Description",set,"K-Touch local dashboard updater");Call(link,"IconLocation",set,Config.Exe+",0");Call(link,"Save",System.Reflection.BindingFlags.InvokeMethod);return "Start at Windows sign-in enabled.";
+   var set=System.Reflection.BindingFlags.SetProperty;Call(link,"TargetPath",set,Config.Exe);Call(link,"Arguments",set,ProfileRuntime.BridgeArguments);Call(link,"WorkingDirectory",set,Config.Work);Call(link,"Description",set,"K-Touch local dashboard updater");Call(link,"IconLocation",set,Config.Exe+",0");Call(link,"Save",System.Reflection.BindingFlags.InvokeMethod);return "Start at Windows sign-in enabled.";
   }finally{Release(link);Release(shell);}}
  }
  static class LocalData {
@@ -142,7 +142,7 @@ namespace KTouchLocal {
     foreach(var item in obj){var d=Config.Dict(item);if(Config.Num(d,"page")==p)return d;}throw new InvalidOperationException("Requested public page unavailable.");
    }
   }
-  public static Dictionary<string,object> Get(int p,string deviceRepo=null,int city=-1){try{if(p==10)return Pc();if(p==11||p==12)return Network(p);if(p>=13&&p<=19)return Public(p,deviceRepo,city);if(p==23&&!Config.RegionalFeeds){var disabled=Config.Page(p,new[]{Config.Row("SOURCE","ENABLE LOCAL REGION FEEDS")},"UNAVAILABLE");if(city>=0&&city<6)disabled["city"]=city;return disabled;}if(p>=21&&p<=23)return MonitorSources.Get(p,city,p==23?new MonitorConfig():MonitorConfig.Load());throw new InvalidOperationException("Invalid page.");}catch{var unavailable=Config.Page(p,new[]{Config.Row("SOURCE","UNAVAILABLE - RETRY LATER")},"UNAVAILABLE");if(city>=0&&city<6&&(p==13||p==14||p==18))unavailable["city"]=city;return unavailable;}}
+  public static Dictionary<string,object> Get(int p,string deviceRepo=null,int city=-1){try{if(p==10)return Pc();if(p==11||p==12)return Network(p);if(p>=13&&p<=19)return Public(p,deviceRepo,city);if(p==23&&!Config.RegionalFeeds){var disabled=Config.Page(p,new[]{Config.Row("SOURCE","ENABLE LOCAL REGION FEEDS")},"UNAVAILABLE");if(city>=0&&city<6)disabled["city"]=city;return disabled;}if(p>=21&&p<=23)return MonitorSources.Get(p,city,p==23?new MonitorConfig():MonitorConfig.Load());if(p>=24&&p<=26)return WidgetSnapshots.Get(p,city);throw new InvalidOperationException("Invalid page.");}catch{var unavailable=Config.Page(p,new[]{Config.Row("SOURCE","UNAVAILABLE - RETRY LATER")},"UNAVAILABLE");if(city>=0&&city<6&&(p==13||p==14||p==18))unavailable["city"]=city;return unavailable;}}
  }
  static class Worker {
   static long boot=-1;static int lastCity=-1;static readonly Dictionary<int,long> attempts=new Dictionary<int,long>(),seen=new Dictionary<int,long>();
@@ -152,8 +152,8 @@ namespace KTouchLocal {
    if(!ignoreOther&&Processes.Find().Count>0)return "Another local bridge is already running.";
    var poll=Device.Poll();if(Config.Bool(poll,"trial"))return "Firmware trial must be kept before updates.";
    long b=Config.Num(poll,"boot");if(b!=boot){boot=b;attempts.Clear();seen.Clear();}
-   int selectedCity=Config.Num(poll,"device_prefs_api")==1?(int)Config.Num(poll,"city",-1):-1;if(selectedCity!=lastCity){lastCity=selectedCity;foreach(int id in new[]{13,14,18,23}){attempts.Remove(id);seen.Remove(id);}}var pages=new SortedSet<int>();int a=(int)Config.Num(poll,"active"),mask=(int)Config.Num(poll,"requests",0);
-   if((a>=10&&a<=19)||(Config.Num(poll,"catalog_api")==3&&a>=21&&a<=23))pages.Add(a);for(int p=10;p<=23;p++)if((p<=19||(Config.Num(poll,"catalog_api")==3&&p>=21))&&(mask&(1<<(p-10)))!=0)pages.Add(p);
+   int selectedCity=Config.Num(poll,"device_prefs_api")==1?(int)Config.Num(poll,"city",-1):-1;if(selectedCity!=lastCity){lastCity=selectedCity;foreach(int id in new[]{13,14,18,23,24,25,26}){attempts.Remove(id);seen.Remove(id);}}var pages=new SortedSet<int>();int a=(int)Config.Num(poll,"active"),mask=(int)Config.Num(poll,"requests",0);
+   int api=(int)Config.Num(poll,"catalog_api");int max=api==4?26:api==3?23:19;if((a>=10&&a<=19)||(a>=21&&a<=max))pages.Add(a);for(int p=10;p<=max;p++)if(p!=20&&(mask&(1<<(p-10)))!=0)pages.Add(p);
    foreach(int id in MonitorNotificationStore.Background(poll,MonitorNotificationStore.LoadMask(),attempts,Config.Now()))pages.Add(id);if(pages.Count==0)return "No local data page requested.";
    var messages=new List<string>();
    foreach(int p in pages){long now=Config.Now(),last;bool request=(mask&(1<<(p-10)))!=0;if(attempts.TryGetValue(p,out last)&&now-last<15)continue;attempts[p]=now;

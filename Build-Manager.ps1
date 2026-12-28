@@ -8,6 +8,7 @@ if(!(Test-Path -LiteralPath $csc -PathType Leaf)){throw 'Windows .NET Framework 
 if(Test-Path -LiteralPath $OutputDir){throw 'Choose a new output directory; existing artifacts are not overwritten.'}
 New-Item -ItemType Directory -Path $OutputDir|Out-Null
 $files=@(Get-ChildItem -LiteralPath (Join-Path $root 'Companion') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
+$files+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Shared') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $refs=@('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Management.dll','System.Security.dll','System.Web.Extensions.dll','System.Xml.dll','System.Data.dll')
 $exe=Join-Path $OutputDir 'KTouchManager.exe'
 $icon=Join-Path $root 'Assets/KTouchManager.ico'

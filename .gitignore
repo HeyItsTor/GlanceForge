@@ -48,3 +48,10 @@ manager-theme-v1.txt
 /installer-build/
 !/Assets/KTouchManager.ico
 !/Assets/KTouchManager.png
+Profiles/
+ManagerUpdates/
+device-profiles-*.json
+widget-template-*.json
+manager-update-options-*.json
+manager-update-last-check.txt
+tray-enabled.txt
