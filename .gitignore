@@ -45,3 +45,4 @@ monitor-*.txt
 manager-theme-v1.txt
 *.user
 *.suo
+/installer-build/
