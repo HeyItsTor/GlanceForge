@@ -152,6 +152,10 @@ With reviewed GlanceForge OS v019, open **Overview > Display 5-100% > Screen fon
 
 ## Firmware and safety
 
+> **Disclaimer: Flash at your own risk.** I take no responsibility for device damage, failed flashes, data loss, or any other issues resulting from the use of GlanceForge software or firmware. Power loss, incompatible hardware, or other conditions may cause a flash to fail.
+>
+> All releases have been tested on actual hardware, but your experience and results may vary. Hardware testing does not guarantee a successful flash on every device or configuration.
+
 **The public manager does not ship firmware binaries.** Obtain compatible independent images only from a trusted, independently reviewed release. The 5-inch K-Touch and Panda Touch manuals specify the same ESP32-S3R8 class, 16MB flash, 8MB PSRAM and 800×480 display; the official K-Touch manual documents conversion to Panda Touch firmware. That is not proof that every board revision or partition layout is compatible. Inspect exact hardware and factory 4.5 MiB OTA layout before updating. Never use a generic ESP32 image, cross-device guess or unexplained partition erase.
 
 - **Custom to custom:** select matching release JSON and app-only BIN. The manager checks manifest, board, size, release marker, digest and measured inactive-slot capacity. Physically enable OTA and use its one-time code. Confirm exact image and do not remove power. Verify actual new release and tap KEEP on the screen if trial is correct. HTTP acknowledgment alone is not proof of boot or acceptance.
