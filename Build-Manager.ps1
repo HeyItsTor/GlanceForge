@@ -10,7 +10,9 @@ New-Item -ItemType Directory -Path $OutputDir|Out-Null
 $files=@(Get-ChildItem -LiteralPath (Join-Path $root 'Companion') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $refs=@('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Management.dll','System.Security.dll','System.Web.Extensions.dll','System.Xml.dll','System.Data.dll')
 $exe=Join-Path $OutputDir 'KTouchManager.exe'
-$arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32manifest:'+(Join-Path $root 'Companion\app.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$files
+$icon=Join-Path $root 'Assets/KTouchManager.ico'
+if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original K-Touch Manager icon missing.'}
+$arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32icon:'+$icon),('/win32manifest:'+(Join-Path $root 'Companion\app.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$files
 & $csc @arguments
 if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Build failed.'}
 New-Item -ItemType Directory -Path (Join-Path $OutputDir 'Host')|Out-Null

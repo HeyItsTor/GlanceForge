@@ -14,7 +14,7 @@ namespace KTouchLocal {
   Label device,bridge,usage,last,activity,sourceInfo; Button start,stop,refresh,push,saveRepo;TextBox repo;NumericUpDown p5,p7;DateTimePicker r5,r7;CheckBox u5,u7,startup;ComboBox plan;bool changingStartup=false;
   System.Windows.Forms.Timer timer;bool busy=false;bool isPreview=false;protected override bool ShowWithoutActivation{get{return isPreview;}}string note="Ready. This app communicates with your K-Touch over the local network only.";
   public DashboardForm(bool preview=false){
-   isPreview=preview;Text="K-Touch Local Dashboard";ClientSize=new Size(940,666);MinimumSize=new Size(956,705);MaximumSize=new Size(956,705);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=TextColor;Font=new Font("Segoe UI",10);
+   isPreview=preview;Text="K-Touch Local Dashboard";Icon=System.Drawing.Icon.ExtractAssociatedIcon(Config.Exe);ClientSize=new Size(940,666);MinimumSize=new Size(956,705);MaximumSize=new Size(956,705);StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;BackColor=Bg;ForeColor=TextColor;Font=new Font("Segoe UI",10);
    Label title=L("K-TOUCH  /  LOCAL DASHBOARD",18,14,650,38,22,TextColor,true);var manage=B(this,"Manage K-Touch",735,14,185,38,Accent);manage.Click+=(a,b)=>{using(var m=new ManagerForm())m.ShowDialog(this);};
    L("Independent local telemetry • public data sources • no ChatGPT sign-in or account access",20,55,900,26,10,Mut);
    var d=Card(20,90,440,170);var w=Card(480,90,440,170);

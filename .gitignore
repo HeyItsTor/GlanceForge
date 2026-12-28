@@ -46,3 +46,5 @@ manager-theme-v1.txt
 *.user
 *.suo
 /installer-build/
+!/Assets/KTouchManager.ico
+!/Assets/KTouchManager.png

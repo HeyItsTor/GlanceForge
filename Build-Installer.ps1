@@ -21,7 +21,9 @@ $resources+=('/resource:'+$manifest+',ktouch.setup.manifest')
 $exe=Join-Path $OutputDir 'KTouchManagerSetup.exe'
 $refs=@('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Security.dll')
 $src=@(Get-ChildItem -LiteralPath (Join-Path $root 'Installer') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
-$arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32manifest:'+(Join-Path $root 'Installer/setup.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$resources+$src
+$icon=Join-Path $root 'Assets/KTouchManager.ico'
+if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original K-Touch Manager icon missing.'}
+$arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32icon:'+$icon),('/win32manifest:'+(Join-Path $root 'Installer/setup.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$resources+$src
 & $csc @arguments
 if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Setup build failed.'}
 $hash=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()

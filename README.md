@@ -1,5 +1,7 @@
 # K-Touch Manager
 
+<img src="Assets/KTouchManager.png" alt="Original cartoon K-Touch Manager icon" width="100">
+
 An unofficial local-only Windows companion for compatible independent Sim Lab firmware on the 5-inch BIGTREETECH K-Touch and Panda Touch. Manage the dashboard, reorder or enable apps, configure local feeds, inspect storage and firmware, and use guarded recovery tools. It is not a printer controller and does not connect directly to ChatGPT.
 
 This is the public-safe Manager v015 source variant. It is deliberately separate from private device configurations, vendor assets, compiled custom firmware and existing installations. No stock or custom firmware images, passwords, pairing tokens or personal logs are included.
