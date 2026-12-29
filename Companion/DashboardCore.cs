@@ -51,7 +51,7 @@ namespace KTouchLocal {
   // The only credential is the random device-scoped token previously paired with consent.
   // Windows DPAPI CurrentUser format used by ConvertFrom-SecureString. No ChatGPT credentials.
   static string Auth(){
-   if(!File.Exists(Config.Token))throw new InvalidOperationException("Pair the K-Touch local bridge first.");
+   if(!File.Exists(Config.Token))throw new InvalidOperationException("Pair the GlanceForge local bridge first.");
    string hex=File.ReadAllText(Config.Token).Trim();
    if(!Regex.IsMatch(hex,@"\A[0-9a-fA-F]{100,4096}\z")||hex.Length%2!=0)throw new InvalidOperationException("Local pairing file is invalid.");
    byte[] enc=new byte[hex.Length/2],raw=null;
@@ -100,7 +100,7 @@ namespace KTouchLocal {
   static readonly string PathName=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"K-Touch Local Bridge"+ProfileRuntime.Suffix+".lnk");
   static object Call(object o,string method,System.Reflection.BindingFlags flags,params object[] args){return o.GetType().InvokeMember(method,flags,null,o,args);}
   static void Release(object o){if(o!=null&&System.Runtime.InteropServices.Marshal.IsComObject(o))System.Runtime.InteropServices.Marshal.FinalReleaseComObject(o);}
-  static bool Matches(object link){var get=System.Reflection.BindingFlags.GetProperty;return String.Equals(Convert.ToString(Call(link,"TargetPath",get)),Config.Exe,StringComparison.OrdinalIgnoreCase)&&Convert.ToString(Call(link,"Arguments",get))==ProfileRuntime.BridgeArguments;}
+  static bool Matches(object link){var get=System.Reflection.BindingFlags.GetProperty;return ProfileRuntime.SameManagerExecutable(Convert.ToString(Call(link,"TargetPath",get)),Config.Exe)&&Convert.ToString(Call(link,"Arguments",get))==ProfileRuntime.BridgeArguments;}
   public static bool Enabled(){if(!File.Exists(PathName))return false;object shell=null,link=null;try{shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,PathName);return Matches(link);}finally{Release(link);Release(shell);}}
   public static string Set(bool on){object shell=null,link=null;try{
    shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));link=Call(shell,"CreateShortcut",System.Reflection.BindingFlags.InvokeMethod,PathName);

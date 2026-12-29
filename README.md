@@ -1,31 +1,31 @@
 # GlanceForge Manager
 
-<img src="Assets/KTouchManager.png" alt="Original cartoon GlanceForge Manager icon" width="100">
+<img src="Assets/GlanceForgeManager.png" alt="Original cartoon GlanceForge Manager icon" width="100">
 
 An unofficial local-only Windows companion for compatible independent GlanceForge OS firmware (formerly Sim Lab) on the 5-inch BIGTREETECH K-Touch and Panda Touch. Manage the dashboard, reorder or enable apps, configure local feeds, inspect storage and firmware, and use guarded recovery tools. It is not a printer controller and does not connect directly to ChatGPT.
 
-This is the public-safe GlanceForge Manager v017 source variant. It is deliberately separate from private device configurations, vendor assets, compiled custom firmware and existing installations. No stock or custom firmware images, passwords, pairing tokens or personal logs are included. The display name changed from K-Touch Manager; the repository identity, setup/executable names, installer identity and existing local data paths intentionally stay compatible. The official project is being renamed to HeyItsTor/GlanceForge; GitHub preserves the same repository identity. Existing profiles and Windows-protected pairing are retained. Optional GlanceForge Manager Start Menu shortcut replaces only a verified legacy shortcut pointing at this same installation. GlanceForge OS retains the legacy ANTARIUM_KT release markers for protocol compatibility; reviewed 016, 017 and 018 are recognized without changing stock recovery allowlists.
+This is the public-safe GlanceForge Manager v019 source variant. It is deliberately separate from private device configurations, vendor assets, compiled custom firmware and existing installations. No stock or custom firmware images, passwords, pairing tokens or personal logs are included. The display name and canonical executable filenames are GlanceForge Manager. The official project is HeyItsTor/GlanceForge, with its original immutable repository identity; the legacy installer identity and local data paths remain intentionally compatible. Existing profiles and Windows-protected pairing are retained. Optional GlanceForge Manager Start Menu shortcut replaces only a verified legacy shortcut pointing at this same installation. GlanceForge OS retains the legacy ANTARIUM_KT release markers for protocol compatibility; reviewed 016, 017, 018 and 019 are recognized without changing stock recovery allowlists.
 
 ## Quick start
 
 ### 1. Install the Windows manager
 
-Use **[Releases](https://github.com/HeyItsTor/GlanceForge/releases)** to get KTouchManagerSetup.exe and its matching KTouchManagerSetup.sha256 when a release is available. If no binary is published yet, use the source build below.
+Use **[Releases](https://github.com/HeyItsTor/GlanceForge/releases)** to get GlanceForgeManagerSetup.exe and its matching GlanceForgeManagerSetup.sha256 when a release is available. If no binary is published yet, use the source build below.
 
 1. On Windows 10/11 x64, ensure .NET Framework 4.8 or newer is available.
 2. Verify the SHA-256 before running the file. In PowerShell, from the download folder:
 
-       Get-FileHash .\KTouchManagerSetup.exe -Algorithm SHA256
-       Get-Content .\KTouchManagerSetup.sha256
+       Get-FileHash .\GlanceForgeManagerSetup.exe -Algorithm SHA256
+       Get-Content .\GlanceForgeManagerSetup.sha256
 
    The values must match exactly. A checksum verifies file identity, not publisher identity.
 3. Run the unsigned setup only from a source you trust. Windows may display a SmartScreen warning. Do not bypass a security warning for an unexpected or mismatched download.
 4. Choose a dedicated writable folder (default: %LOCALAPPDATA%\Programs\KTouch Manager). Optionally create a Start Menu shortcut. No administrator account, automatic startup, network access, pairing or firmware update is required.
 5. Launch from the optional Start Menu shortcut, or open PowerShell in the installed folder and use:
 
-       .\KTouchManager.exe --manager
+       .\GlanceForgeManager.exe --manager
 
-Upgrades verify the existing installer-owned and unmodified files first, retain a uniquely named sibling backup, and refuse unrelated/modified content. Close the Manager and bridge before upgrading. Uninstall through Windows Installed Apps, the cached KTouchManagerSetup.exe (select Uninstall), or the downloaded setup with the same folder selected. Program files and exact matching shortcuts are removed; separate local preferences and paired credentials remain. Older backups remain until you explicitly remove them. Setup will not adopt an unrelated/private installation.
+Upgrades verify the existing installer-owned and unmodified files first, retain a uniquely named sibling backup, and refuse unrelated/modified content. Close the Manager and bridge before upgrading. Uninstall through Windows Installed Apps, the cached GlanceForgeManagerSetup.exe (select Uninstall), or the downloaded setup with the same folder selected. Program files and exact matching shortcuts are removed; separate local preferences and paired credentials remain. Older backups remain until you explicitly remove them. Setup will not adopt an unrelated/private installation. On upgrade from an older verified public install, the old executable name `KTouchManager.exe` is kept as a byte-identical compatibility alias for existing shortcuts/bridge startup only; fresh installs have only `GlanceForgeManager.exe`. The canonical Setup is `GlanceForgeManagerSetup.exe`; a byte-identical `KTouchManagerSetup.exe` release asset may be supplied so older updaters can find the new version. Prefer the canonical filename. Previously published assets are unchanged. The legacy install folder and data folder names are retained to prevent losing local settings or Windows-protected pairing.
 
 ### 2. Configure the exact device
 
@@ -67,7 +67,7 @@ For Home Assistant, enter your exact trusted local IPv4 origin, scoped access to
 
 The local dashboard bridge is optional. It can be manually launched using the following command only after pairing and configuration:
 
-    .\KTouchManager.exe --bridge
+    .\GlanceForgeManager.exe --bridge
 
 Use existing bridge status/refresh controls; do not create duplicate workers. If you intentionally enabled bridge startup, disable it and close the bridge before updating/uninstalling. Missing or stale observations are labeled; no fake quotas, sensor readings or printer statuses are generated.
 
@@ -125,7 +125,7 @@ These are separate displays fed by an explicitly authorized local publisher. Gla
 
 ![Local dashboard manual verified-value entry](Docs/Images/manual-usage.png)
 
-- To enter values manually, run `KTouchManager.exe` without `--manager` to open Local Dashboard. On the official ChatGPT **Settings > Usage** page, read the actual Work/Codex 5-hour remaining and weekly remaining values and their local reset times. Uncheck **Unknown** only for a value you actually know, select the actual plan and press **Send actual usage**. The numbers in the illustration are synthetic unknowns. This is manual input, not an independently authenticated account quota reading.
+- To enter values manually, run `GlanceForgeManager.exe` without `--manager` to open Local Dashboard. On the official ChatGPT **Settings > Usage** page, read the actual Work/Codex 5-hour remaining and weekly remaining values and their local reset times. Uncheck **Unknown** only for a value you actually know, select the actual plan and press **Send actual usage**. The numbers in the illustration are synthetic unknowns. This is manual input, not an independently authenticated account quota reading.
 - The paired local publisher may supply the same bounded snapshot through the exact scoped `/usage` endpoint, but obtaining real ChatGPT Usage values must use a separately authorized legitimate account-data workflow. The public Manager includes no direct account login or automatic account scraping. Ordinary ChatGPT message limits and separate Dot daily limits are not inferred from Work/Codex values.
 - A usage snapshot has fields `version: 1`, `observed` (Unix UTC seconds), `p5` and `p7` (remaining 0–100 or -1 for unknown), `r5` and `r7` (actual matching Unix reset timestamps or 0 when unknown), and `plan`. Missing values must stay unknown; never invent quota usage or reset dates.
 
@@ -166,7 +166,7 @@ Read official recovery documentation for your model: [K-Touch](https://github.co
 
 ## Temporary pairing codes
 
-On accepted reviewed GlanceForge OS v017 or v018 advertising pairing-code API 1 and 5 characters, physically open Pair Manager or Pair Bridge. Enter the corresponding displayed 5-character code in the Network tab. The code is valid only for that matching pairing operation and expires after 120 seconds; the firmware enforces single use and failed-attempt limits. Older firmware uses the existing 12-character admin key. The permanent Web/AP key and 5-digit OTA PIN are separate and are not replaced by the pairing code.
+On accepted reviewed GlanceForge OS v017, v018 or v019 advertising pairing-code API 1 and 5 characters, physically open Pair Manager or Pair Bridge. Enter the corresponding displayed 5-character code in the Network tab. The code is valid only for that matching pairing operation and expires after 120 seconds; the firmware enforces single use and failed-attempt limits. Older firmware uses the existing 12-character admin key. The permanent Web/AP key and 5-digit OTA PIN are separate and are not replaced by the pairing code.
 
 ## Normal custom firmware selection
 
@@ -192,7 +192,7 @@ Clone or download this repository, inspect the source, then from the repository 
 
 Fresh outputs are written to ignored build/ and installer-build/ directories; scripts refuse to overwrite existing output. Use -OutputDir for a different new local folder. Setup embeds only the compiled public Manager, three public Python adapters, local setup helper, sample configuration and documentation, with exact payload integrity manifest. It does not embed code-signing secrets, device firmware, vendor graphics, Python runtime or .NET runtime. No build script starts or installs the program. The build recipe is repeatable; framework compiler timestamps may prevent bit-identical hashes on different build machines.
 
-Release maintainers should publish the setup EXE and its generated SHA-256 together. New builds resolve the original immutable public GitHub repository ID and exact owner before accepting the old HeyItsTor/KTouch-Manager or renamed HeyItsTor/GlanceForge path; release metadata and asset URLs must match that verified active path. Older already-installed versions may require one manual update from the new Releases page after the repository rename because their original endpoint/asset verification is fixed. Never bypass a mismatch or hash check. Public-safe source is not byte-identical to any private installed manager/device firmware. It is unsigned unless a reviewed code-signing process is added.
+Release maintainers should publish the canonical GlanceForgeManagerSetup.exe and its generated GlanceForgeManagerSetup.sha256 together. For older installed release checkers also publish the exact same Setup bytes as KTouchManagerSetup.exe and its filename-matched SHA-256; never publish discordant alias bytes. New builds resolve the original immutable public GitHub repository ID and exact owner before accepting the old HeyItsTor/KTouch-Manager or renamed HeyItsTor/GlanceForge path; release metadata and asset URLs must match that verified active path. Older already-installed versions may require one manual update from the new Releases page after the repository rename because their original endpoint/asset verification is fixed. Never bypass a mismatch or hash check. Public-safe source is not byte-identical to any private installed manager/device firmware. It is unsigned unless a reviewed code-signing process is added.
 
 ## Privacy and licensing
 

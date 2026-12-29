@@ -52,7 +52,7 @@ namespace KTouchLocal {
    saveRepo=B(gh,"Save",646,7,113,36,Color.FromArgb(59,83,93));LabelOn(gh,"Owner / repo",768,14,122,24,9,Mut);
    activity=L(note,20,615,900,26,9,TextColor);
    sourceInfo=L("PC source: "+(preview?"Synthetic host":Environment.MachineName)+"  •  device: private trusted LAN  •  no automatic startup changes",20,638,900,16,8,Mut);
-   start.Click+=(s,e)=>RunAction(()=>Processes.Start());stop.Click+=(s,e)=>{if(MessageBox.Show(this,"Stop only the K-Touch local telemetry bridge? The screen and firmware will remain on.","Stop local bridge",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)RunAction(()=>Processes.Stop());};
+   start.Click+=(s,e)=>RunAction(()=>Processes.Start());stop.Click+=(s,e)=>{if(MessageBox.Show(this,"Stop only the GlanceForge local telemetry bridge? The screen and firmware will remain on.","Stop local bridge",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)RunAction(()=>Processes.Stop());};
    refresh.Click+=(s,e)=>RunAction(()=>{
     var a=Processes.Find();if(a.Count>1)return "Multiple bridge processes detected; no extra update started.";
     if(a.Count==1){if(Processes.SignalRefresh())return "Local bridge refresh requested; source rate limits apply.";return "Existing local bridge updates the open page every 15 seconds.";}

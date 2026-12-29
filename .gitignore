@@ -46,8 +46,8 @@ manager-theme-v1.txt
 *.user
 *.suo
 /installer-build/
-!/Assets/KTouchManager.ico
-!/Assets/KTouchManager.png
+!/Assets/GlanceForgeManager.ico
+!/Assets/GlanceForgeManager.png
 Profiles/
 ManagerUpdates/
 device-profiles-*.json

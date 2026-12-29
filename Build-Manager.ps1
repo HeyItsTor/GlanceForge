@@ -10,8 +10,8 @@ New-Item -ItemType Directory -Path $OutputDir|Out-Null
 $files=@(Get-ChildItem -LiteralPath (Join-Path $root 'Companion') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $files+=@(Get-ChildItem -LiteralPath (Join-Path $root 'Shared') -File -Filter '*.cs'|Sort-Object Name|Select-Object -ExpandProperty FullName)
 $refs=@('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Management.dll','System.Security.dll','System.Web.Extensions.dll','System.Xml.dll','System.Data.dll')
-$exe=Join-Path $OutputDir 'KTouchManager.exe'
-$icon=Join-Path $root 'Assets/KTouchManager.ico'
+$exe=Join-Path $OutputDir 'GlanceForgeManager.exe'
+$icon=Join-Path $root 'Assets/GlanceForgeManager.ico'
 if(!(Test-Path -LiteralPath $icon -PathType Leaf)){throw 'Original GlanceForge Manager icon missing.'}
 $arguments=@('/nologo','/target:winexe','/optimize+','/langversion:5',"/out:$exe",('/win32icon:'+$icon),('/win32manifest:'+(Join-Path $root 'Companion\app.manifest')))+@($refs|ForEach-Object{"/reference:$_"})+$files
 $fontNames=@('font-0-classic.png','font-1-soft-pixel.png','font-2-compact.png','font-3-serif.png')
